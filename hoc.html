@@ -93,6 +93,7 @@
     <tr><td><b>Phần cứng chia</b> (phiên bản 1)</td><td>Divisor (số chia) 2n bit dịch phải, khởi tạo nằm ở nửa cao; Remainder (số dư) 2n bit, khởi tạo bằng số bị chia; Quotient (thương) n bit dịch trái. Lặp <b>n + 1</b> vòng.</td></tr>
     <tr><td><b>mult / div</b> trong MIPS</td><td>mult: HI = 32 bit cao của tích, LO = 32 bit thấp. div: LO = thương, HI = số dư. Lấy ra bằng mfhi, mflo.</td></tr>
   </table></div>
+  <div class="fig-2"><div class="fig" data-fig="nhan"></div><div class="fig" data-fig="chia"></div></div>
   <p>Mỗi vòng của phép nhân:</p>
   <ol class="steps">
     <li>Nếu Multiplier[0] = 1 thì Product = Product + Multiplicand.</li>
@@ -113,6 +114,8 @@
 <section class="lesson" id="ch4">
   <h2><span class="no">4</span>Bộ xử lý – datapath</h2>
   <p class="sum">Chương nặng nhất: khoảng 12–14 câu trắc nghiệm mỗi đề và hầu hết các câu tự luận. Mọi câu đều dựa trên Hình 1 (datapath đơn chu kỳ cho 8 lệnh add, sub, and, or, slt, lw, sw, beq; có đề thêm đường cho j). Cần thuộc bảng tín hiệu điều khiển, mã ALU control và cách tính critical path.</p>
+  <h3>Hình 1 – Datapath đơn chu kỳ (tự vẽ lại theo hình trong đề)</h3>
+  <div class="fig" data-fig="datapath"></div>
   <p>5 công đoạn của một lệnh: Instruction Fetch (nạp lệnh) → Instruction Decode &amp; Operand Fetch (giải mã, đọc thanh ghi) → ALU (thực thi) → Memory Access (truy xuất bộ nhớ, chỉ lw/sw) → Result Write (ghi kết quả).</p>
   <div class="tbl-scroll"><table class="ref">
     <tr><th>Lệnh</th><th>RegDst</th><th>ALUSrc</th><th>MemtoReg</th><th>RegWrite</th><th>MemRead</th><th>MemWrite</th><th>Branch</th><th>ALUOp</th></tr>
@@ -212,6 +215,7 @@ ham:                            # thủ tục có gọi thủ tục khác thì p
 </main>
 </div>
 <!-- MO-DUN: script mô-đun môn (assets/mod-*.js) đặt ở đây, trước on-thi.js -->
+<script src="assets/hinh.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

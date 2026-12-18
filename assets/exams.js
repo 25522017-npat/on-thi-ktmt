@@ -6,7 +6,8 @@ const VID = id => `https://www.youtube.com/watch?v=${id}`;
 
 // Hình 1 – datapath đơn chu kỳ 8 lệnh, các đề in ở trang cuối
 const HINH1 = `<h3>Hình 1 – Datapath đơn chu kỳ 8 lệnh (add, sub, and, or, slt, lw, sw, beq)</h3>
-<p>Đề in hình datapath có khối Control, giống hình "Datapath của một bộ xử lý với 8 lệnh MIPS" trong slide Chương 4. Mở slide Chương 4 để xem hình. Các đường nối chính:</p>
+<div class="fig" data-fig="datapath"></div>
+<details class="fig-txt"><summary>Các đường nối chính (dạng chữ)</summary>
 <ul>
 <li>PC → Instruction memory (Read address) → Instruction[31-0]; bộ Add tính PC + 4.</li>
 <li>Instruction[31-26] → Control, sinh RegDst, Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc, RegWrite.</li>
@@ -16,7 +17,7 @@ const HINH1 = `<h3>Hình 1 – Datapath đơn chu kỳ 8 lệnh (add, sub, and, 
 <li>ALU control nhận ALUOp (2 bit) và Instruction[5-0] (funct).</li>
 <li>ALU result → Address của Data memory và ngõ 0 của Mux MemtoReg; Read data của Data memory → ngõ 1. Ngõ ra Mux MemtoReg → Write data của Registers.</li>
 <li>Mux trước PC chọn PC + 4 hoặc địa chỉ rẽ nhánh, tín hiệu chọn = Branch AND Zero.</li>
-</ul>
+</ul></details>
 <p class="muted">Cách các đề này tính đường đi dài nhất: cộng thời gian các khối dọc theo dây nối trên hình, có tính Mux RegDst nằm giữa I-Mem và Regs.
 lw: I-Mem → Mux → Regs → ALU → D-Mem → Mux → Regs. Lệnh R: I-Mem → Mux → Regs → Mux → ALU → Mux → Regs.</p>`;
 
@@ -33,8 +34,8 @@ var BOI_CANH = {
   'lt-2223-1': { ten: 'Đề cuối kỳ HK1 2022–2023', html: nguon('vkbI1nP5UG4') + HINH1 + '<p class="muted">Hình 1 của đề này là bản có thêm đường cho lệnh j (Instruction[25-0] → Shift left 2 → ghép với PC + 4[31-28] → Mux chọn PC, tín hiệu Jump).</p>' },
   'lt-2122-2': { ten: 'Đề cuối kỳ HK2 2021–2022', html: nguon('KEA_X6obf5U') + HINH1 },
   'lt-1920-1': { ten: 'Đề cuối kỳ HK1 2019–2020', html: nguon('ya5xOkTutoU') + HINH1 },
-  'lt-1819-1': { ten: 'Đề cuối kỳ HK1 2018–2019', html: nguon('CPgksx0vn_0') + HINH1 + '<p class="muted">Đề này gọi datapath là "Hình 2". "Hình 1" của đề là phần cứng phép nhân 4 bit (Multiplicand dịch trái, 8-bit ALU, Multiplier 4 bit dịch phải, Product 8 bit), dùng ở câu 1.</p>' },
-  'lt-1819-2': { ten: 'Đề cuối kỳ HK2 2018–2019', html: nguon('0vwP41FFfzI') + HINH1 + '<p class="muted">Câu 4 và câu 5 của đề có hình phần cứng nhân/chia; web mô tả các thanh ghi ngay trong câu hỏi.</p>' },
+  'lt-1819-1': { ten: 'Đề cuối kỳ HK1 2018–2019', html: nguon('CPgksx0vn_0') + HINH1 + '<p class="muted">Đề này gọi datapath ở trên là "Hình 2". "Hình 1" của đề là phần cứng phép nhân 4 bit dưới đây, dùng ở câu 1.</p><h3>Hình 1 của đề – phần cứng phép nhân</h3><div class="fig" data-fig="nhan"></div>' },
+  'lt-1819-2': { ten: 'Đề cuối kỳ HK2 2018–2019', html: nguon('0vwP41FFfzI') + HINH1 + '<p class="muted">Câu 4 và câu 5 của đề có hình phần cứng nhân/chia, vẽ lại dưới đây; các thanh ghi cũng được nêu ngay trong câu hỏi.</p><div class="fig-2"><div class="fig" data-fig="nhan"></div><div class="fig" data-fig="chia"></div></div>' },
 };
 
 const P2526 = 9 / 28;

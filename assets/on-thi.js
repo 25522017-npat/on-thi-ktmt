@@ -118,9 +118,12 @@
 
     function cau(p, a) {
       const id = a.id, v = A[id], P = PL(p.kind), r = mode === 'kq' ? cham(p, a, v) : null;
-      let h = `<article class="q"><div class="q-de"><span class="q-id">${esc(id)}</span><div>${hoi(a)} <span class="muted">(${d(a.pts)} điểm)</span>`;
-      if (p.kind === 'mcq' && mode !== 'lam') h += `<ol class="abc">${a.opts.map(o => `<li>${esc(o)}</li>`).join('')}</ol>`;
-      h += '</div></div>';
+      let h = `<article class="q" data-id="${esc(id)}"><div class="q-de"><span class="q-id">${esc(id)}</span><div>${hoi(a)} <span class="muted">(${d(a.pts)} điểm)</span>`;
+      const thu = mode === 'giai' && (p.kind === 'mcq' || p.kind === 'so'); // trang Đề các năm: bấm chọn là chấm ngay
+      if (thu && p.kind === 'mcq') h += `<div class="opts">${a.opts.map((o, i) => `<button type="button" class="opt" data-i="${i}">${ABC(i)}. ${esc(o)}</button>`).join('')}</div>`;
+      else if (thu) h += `<div class="so-in"><label>Đáp số: <input type="text" class="so-v" autocomplete="off"></label>${a.donVi ? ' ' + esc(a.donVi) : ''} <button type="button" class="btn so-go">Kiểm tra</button></div>`;
+      else if (p.kind === 'mcq' && mode !== 'lam') h += `<ol class="abc">${a.opts.map(o => `<li>${esc(o)}</li>`).join('')}</ol>`;
+      h += '</div></div>' + (thu ? '<div class="q-fb" aria-live="polite"></div>' : '');
       if (mode === 'lam') h += `<div class="ans-wrap${p.kind === 'tuluan' ? '' : ' fd-in'}">${input(p, a, v, P)}</div>`;
       if (mode === 'kq') h += '<div class="ans-wrap">' + (r.ok === null
         ? `<div class="blk-h">Bài làm của bạn</div>${v ? `<pre class="code"><code>${esc(v)}</code></pre>` : '<p class="muted">(bỏ trống)</p>'}`
@@ -173,8 +176,45 @@
         const ds = EXAMS.filter(x => !n.id || x.nhanh === n.id);
         return ds.length ? (n.ten ? `<span class="muted">${esc(n.ten)}:</span>` : '') + ds.map(x => `<a href="#${esc(x.id)}"${x === e ? ' class="on" aria-current="true"' : ''}>${esc(x.ma || x.ten)}</a>`).join('') : '';
       }).join('');
-      view.innerHTML = `<p><button type="button" class="btn toggle-all">Mở tất cả lời giải</button> <a class="btn" href="luyen-tap.html#thithu">Làm đề này có đồng hồ</a></p>` + render(e, 'giai');
+      const M = {}, st = {}; // câu máy chấm được: id → [câu cha, ý]; st: id → đúng/sai
+      for (const p of e.parts) for (const [pp, a] of items(p)) if (pp.kind === 'mcq' || pp.kind === 'so') M[a.id] = [pp, a];
+      const ids = Object.keys(M), max = ids.reduce((s, k) => s + M[k][1].pts, 0);
+      view.innerHTML = `<p><button type="button" class="btn toggle-all">Mở tất cả lời giải</button> <a class="btn" href="luyen-tap.html#thithu">Làm đề này có đồng hồ</a></p>` +
+        (ids.length ? `<div class="dt-bar"><span id="dt-txt"></span><span class="bar" aria-hidden="true"><i id="dt-fill"></i></span><button type="button" class="btn" id="dt-reset">Làm lại</button></div>` : '') +
+        render(e, 'giai');
       document.title = `${e.ten} + lời giải – ${SITE.ten || ''}`;
+      const bar = () => {
+        if (!ids.length) return;
+        const xong = Object.keys(st), dung = xong.filter(k => st[k]), pts = dung.reduce((s, k) => s + M[k][1].pts, 0);
+        $('#dt-txt').innerHTML = `Đã làm <b>${xong.length}/${ids.length}</b> câu · đúng <b>${dung.length}</b> · <b>${d(pts)}</b>/${d(max)} điểm` +
+          (xong.length === ids.length ? ' <span class="dt-done">Xong đề!</span>' : '') + (max < tong(e.parts) ? ' <span class="muted">(chưa tính tự luận)</span>' : '');
+        $('#dt-fill').style.width = `${xong.length * 100 / ids.length}%`;
+      };
+      const traLoi = b => {
+        const art = b.closest('article.q'), id = art && art.dataset.id;
+        if (!M[id] || id in st) return;
+        const [p, a] = M[id];
+        let r;
+        if (p.kind === 'mcq') {
+          r = cham(p, a, b.dataset.i);
+          art.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (j === a.a) x.classList.add('right'); });
+          if (!r.ok) b.classList.add('wrong');
+        } else {
+          const inp = art.querySelector('.so-v');
+          if (!inp.value.trim()) { inp.focus(); return; }
+          r = cham(p, a, inp.value);
+          inp.disabled = art.querySelector('.so-go').disabled = true;
+        }
+        st[id] = r.ok;
+        art.classList.add('done', r.ok ? 'ok' : 'bad');
+        art.querySelector('.q-fb').innerHTML = `<p class="verdict ${r.ok ? 'ok' : 'bad'}">${r.ok ? `Đúng! +${d(a.pts)} điểm` : `Sai – đáp án đúng: ${esc(r.dung)}`}</p>`;
+        const sol = art.querySelector('details.sol');
+        if (sol) sol.open = true;
+        bar();
+      };
+      view.onclick = ev => { const b = ev.target.closest('.opt, .so-go'); if (b && !b.disabled) traLoi(b); if (ev.target.id === 'dt-reset') draw(); };
+      view.onkeydown = ev => { if (ev.key === 'Enter' && ev.target.matches('.so-v')) traLoi(ev.target); };
+      bar();
       decorate(view);
     };
     addEventListener('hashchange', () => { draw(); scrollTo(0, 0); });

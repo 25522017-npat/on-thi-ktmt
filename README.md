@@ -8,7 +8,7 @@ Web ôn thi môn Kiến trúc máy tính. Web tĩnh (HTML/CSS/JS thuần): khôn
 |---|---|
 | `index.html` | Trang chủ: cấu trúc đề, chỗ bắt đầu |
 | `hoc.html` | Học theo chương: tóm tắt, cách nhận dạng, ví dụ, lỗi hay mất điểm |
-| `de-thi.html` | Đề các năm chép nguyên văn, lời giải, gợi ý chia điểm |
+| `de-thi.html` | Đề các năm (viết lại theo video giải đề), lời giải, gợi ý chia điểm |
 | `luyen-tap.html` | Trắc nghiệm theo chương, thi thử có đồng hồ, gen đề mới theo mã, câu sai, thống kê |
 
 Tiến độ luyện tập lưu trong trình duyệt của người học (localStorage), không gửi đi đâu.

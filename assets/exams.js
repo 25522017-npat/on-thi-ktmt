@@ -818,7 +818,7 @@ var EXAMS = [
     id: 'lt-1819-1', nhanh: 'lt', ten: 'Cuối kỳ HK1 2018–2019', ma: 'HK1 18–19', time: 70, ctx: 'lt-1819-1',
     luat: 'Không sử dụng tài liệu. Phần 1: 25 câu trắc nghiệm (8 điểm). Phần 2: tự luận (2 điểm)',
     ghiChu: ['Đề này cũ và có nhiều câu mơ hồ; chính video giải cũng nhiều lần nói "câu này mập mờ". Web chọn đáp án theo đúng nội dung slide và ghi rõ lý do ở từng câu.',
-      'Web thêm phương án E ở các câu 1, 18, 19 (không phương án nào đúng) và câu 24 (nhiều phương án cùng đúng).',
+      'Web thêm phương án E ở các câu 1, 18 (không phương án nào đúng) và câu 24 (nhiều phương án cùng đúng). Câu 19 chỉ khớp phương án khi tính cả Mux ALUSrc cho lw (xem lời giải).',
       'Đề gốc gọi datapath là "Hình 2"; "Hình 1" của đề là phần cứng phép nhân (câu 1).'],
     parts: [
       Object.assign(tn('1', 'Cho A = 8 và B = 3 (hệ 10). Tính thương và số dư của A chia B theo cấu trúc phần cứng như Hình 1, ở cuối lần lặp thứ 2, phép chia làm việc trong phạm vi số không dấu 4 bit (các lần lặp đánh số 0, 1, 2, …). Lưu ý: Hình 1 trong đề gốc là phần cứng phép NHÂN (Multiplicand, 8-bit ALU, Multiplier 4 bit, Product 8 bit).',
@@ -874,10 +874,10 @@ var EXAMS = [
         'Chu kỳ pipeline thực ra là 600 ps (tầng dài nhất). Các phương án dùng thời gian thực hiện một lệnh: có pipeline 5 × 600 = 3000 ps; không pipeline (đơn chu kỳ, lấy theo lw) 350 + 300 + 300 + 600 + 150 = 1700 ps. Video giải cũng chọn C và nhận xét đề hỏi chưa rõ.', 0.32),
       tn('18', 'Thời gian trễ các khối trong Hình 2 (khối không có trong bảng coi như 0): I-Mem 400ps, Add 100ps, Mux 30ps, ALU 120ps, Regs 200ps, D-Mem 350ps, Control 100ps. Thời gian của critical path lệnh or là?',
         ['880', '980', '860', '830', 'Không có phương án nào đúng'], 4,
-        'Theo cách tính ở câu 16 (cũng là quy ước các đề UIT): I-Mem + Mux + Regs + Mux + ALU + Mux + Regs = 400 + 30 + 200 + 30 + 120 + 30 + 200 = 1010 ps, không có trong phương án. 980 là kết quả nếu bỏ Mux RegDst (chạy song song với đọc thanh ghi). Video giải tính ra số khác các phương án và cho rằng câu này sai. Phương án E do web thêm.', 0.32),
+        'Tính mọi Mux trên đường đi như câu 16: I-Mem + Mux + Regs + Mux + ALU + Mux + Regs = 400 + 30 + 200 + 30 + 120 + 30 + 200 = 1010 ps, không có trong phương án. 980 (B) chỉ ra được nếu bỏ Mux RegDst, nhưng như vậy mâu thuẫn với cách tính ở câu 16 và câu 19 của chính đề này. Video giải cũng cho rằng câu này sai. Phương án E do web thêm.', 0.32),
       tn('19', 'Cùng bảng thời gian trễ câu 18 (I-Mem 400ps, Add 100ps, Mux 30ps, ALU 120ps, Regs 200ps, D-Mem 350ps, Control 100ps). Thời gian của critical path lệnh lw là?',
-        ['1260', '1530', '1560', '1360', 'Không có phương án nào đúng'], 4,
-        'lw: I-Mem + Mux + Regs + ALU + D-Mem + Mux + Regs = 400 + 30 + 200 + 120 + 350 + 30 + 200 = 1330 ps, không có trong phương án. 1360 là kết quả nếu cộng thêm Mux ALUSrc (không nằm trên đường dài nhất của lw). Video giải tạm chọn A (1260) nhưng nói không chắc. Phương án E do web thêm.', 0.32),
+        ['1260', '1530', '1560', '1360'], 3,
+        'Đề này (như câu 16) tính mọi Mux trên đường đi, kể cả Mux ALUSrc: lw = I-Mem + Mux + Regs + Mux + ALU + D-Mem + Mux + Regs = 400 + 30 + 200 + 30 + 120 + 350 + 30 + 200 = 1360 ps (D). Theo cách tính ở trang Học (với lw, hằng số qua Mux ALUSrc song song với lúc đọc thanh ghi nên không cộng Mux này) thì ra 1330 ps, không có trong phương án. Video giải tạm chọn A (1260) nhưng nói không chắc.', 0.32),
       tn('20', 'Các tín hiệu điều khiển của 3 MUX: RegDst, ALUSrc và MemtoReg trong datapath Hình 2 khi thực hiện lệnh lw lần lượt là?',
         ['0, 1, 1', '0, 1, 0', '0, 0, 1', '1, 0, 1'], 0,
         'lw ghi vào rt (RegDst = 0), cộng với hằng số (ALUSrc = 1), lấy dữ liệu từ bộ nhớ ghi vào thanh ghi (MemtoReg = 1).', 0.32),
@@ -970,7 +970,7 @@ sw  $s1, 20($s2)</code></pre>
       { id: 'TL2', kind: 'tuluan', pts: 2, dang: 'Datapath: giá trị các ngõ',
         q: 'Bộ xử lý MIPS 32 bit (datapath và control như hình) thực thi:\naddi $t0, $t1, -4\nlw $s0, 4($t0)\nsw $t0, 4($t0)\nBan đầu PC = 0x400000; $t1 = 0x10010000; $s0 = 0x00000001; mỗi word trong bộ nhớ có giá trị bằng chính địa chỉ của nó.\nKhi bộ xử lý thực thi lệnh thứ hai, điền giá trị (hệ 16) các ngõ: Instruction Memory (PC, Instruction[31-0]); Registers (Read register 1, Read register 2, Write register, Write data, Read data 1, Read data 2); ALU (ALU result, Zero); Data Memory (Address, Write data, Read data) và các tín hiệu điều khiển.',
         giaiHtml: `<p>Sau lệnh 1: $t0 = 0x10010000 − 4 = 0x1000FFFC. Lệnh 2 là <code>lw $s0, 4($t0)</code>: rs = $t0 = 8, rt = $s0 = 16, offset 4.</p>
-<table><tr><th>Khối</th><th>Ngõ</th><th>Giá trị</th></tr>
+<div class="tbl-scroll"><table class="ref"><tr><th>Khối</th><th>Ngõ</th><th>Giá trị</th></tr>
 <tr><td>Instruction Memory</td><td>PC</td><td>0x00400004</td></tr>
 <tr><td></td><td>Instruction[31-0]</td><td>0x8D100004 (100011 01000 10000 0000000000000100)</td></tr>
 <tr><td>Registers</td><td>Read register 1</td><td>0x08 ($t0)</td></tr>
@@ -984,7 +984,7 @@ sw  $s1, 20($s2)</code></pre>
 <tr><td>Data Memory</td><td>Address</td><td>0x10010000</td></tr>
 <tr><td></td><td>Write data</td><td>0x00000001 (có mặt ở ngõ nhưng không ghi vì MemWrite = 0)</td></tr>
 <tr><td></td><td>Read data</td><td>0x10010000 (word có giá trị bằng địa chỉ)</td></tr>
-</table>
+</table></div>
 <p>Tín hiệu điều khiển của lw: RegDst = 0, ALUSrc = 1, MemtoReg = 1, RegWrite = 1, MemRead = 1, MemWrite = 0, Branch = 0, ALUOp = 00.</p>`,
         note: 'Video giải ghi chỉ số thanh ghi bằng nhị phân (01000, 10000); đề yêu cầu hệ 16 nên ghi 0x08, 0x10.',
         barem: [['PC, Instruction', 0.2], ['Read register 1, 2, Write register', 0.2], ['Read data 1, 2 và Write data của Registers', 0.2], ['ALU result, Zero', 0.15], ['Data Memory: Address, Write data, Read data', 0.15], ['Tín hiệu điều khiển', 0.1]] },

@@ -31,12 +31,12 @@
 <div class="hero">
   <p class="kicker">Lý thuyết IT006 + Thực hành CE119 · Học theo chương</p>
   <h1>Kiến trúc máy tính theo chương</h1>
-  <p class="lede">Đề lý thuyết cuối kỳ gồm 30 câu trắc nghiệm (9 điểm) và 1 câu tự luận (1 điểm). Đếm trên 5 đề đã chép: khoảng một nửa số câu trắc nghiệm hỏi <b>Chương 4 (datapath)</b>, khoảng 1/5 hỏi <b>Chương 3 (nhân, chia, tràn số)</b>, khoảng 1/5 hỏi <b>Chương 5 (pipeline)</b>, phần còn lại hỏi mã máy lệnh MIPS (Chương 2). Câu tự luận năm nào cũng thuộc Chương 4. Nên đọc kỹ Chương 4 trước.</p>
+  <p class="lede">Đề lý thuyết cuối kỳ từ năm 2019–2020 gồm 30 câu trắc nghiệm (9 điểm) và 1 câu tự luận (1 điểm); hai đề 2018–2019 có ít câu trắc nghiệm hơn và tự luận 2–3 điểm. Đếm trên 9 đề đã chép: gần một nửa số câu trắc nghiệm hỏi <b>Chương 4 (datapath)</b>, khoảng 1/5 hỏi <b>Chương 3 (nhân, chia, tràn số)</b>, khoảng 1/5 hỏi <b>Chương 5 (pipeline)</b>, phần còn lại hỏi mã máy lệnh MIPS (Chương 2). Câu tự luận từ 2019–2020 trở đi năm nào cũng thuộc Chương 4, phần lớn là thêm lệnh mới vào datapath; hai đề 2018–2019 hỏi pipeline và giá trị các ngõ trong datapath. Nên đọc kỹ Chương 4 trước.</p>
 </div>
 
 <section class="lesson" id="ch1">
   <h2><span class="no">1</span>Khái niệm cơ bản &amp; hiệu suất</h2>
-  <p class="sum">5 đề cuối kỳ đã chép không có câu riêng cho chương này. Nắm các công thức hiệu suất (performance) bên dưới để làm phần trắc nghiệm theo chương.</p>
+  <p class="sum">9 đề cuối kỳ đã chép không có câu riêng cho chương này. Nắm các công thức hiệu suất (performance) bên dưới để làm phần trắc nghiệm theo chương.</p>
   <div class="tbl-scroll"><table class="ref">
     <tr><th>Đại lượng</th><th>Công thức</th></tr>
     <tr><td><b>Clock cycle time</b> (chu kỳ xung clock) T</td><td>T = 1 / f (f là clock rate, tần số xung clock). 1 GHz ↔ 1 ns.</td></tr>
@@ -112,7 +112,7 @@
 
 <section class="lesson" id="ch4">
   <h2><span class="no">4</span>Bộ xử lý – datapath</h2>
-  <p class="sum">Chương nặng nhất: khoảng 14 câu trắc nghiệm và câu tự luận. Mọi câu đều dựa trên Hình 1 (datapath đơn chu kỳ cho 8 lệnh add, sub, and, or, slt, lw, sw, beq; có đề thêm đường cho j). Cần thuộc bảng tín hiệu điều khiển, mã ALU control và cách tính critical path.</p>
+  <p class="sum">Chương nặng nhất: khoảng 12–14 câu trắc nghiệm mỗi đề và hầu hết các câu tự luận. Mọi câu đều dựa trên Hình 1 (datapath đơn chu kỳ cho 8 lệnh add, sub, and, or, slt, lw, sw, beq; có đề thêm đường cho j). Cần thuộc bảng tín hiệu điều khiển, mã ALU control và cách tính critical path.</p>
   <p>5 công đoạn của một lệnh: Instruction Fetch (nạp lệnh) → Instruction Decode &amp; Operand Fetch (giải mã, đọc thanh ghi) → ALU (thực thi) → Memory Access (truy xuất bộ nhớ, chỉ lw/sw) → Result Write (ghi kết quả).</p>
   <div class="tbl-scroll"><table class="ref">
     <tr><th>Lệnh</th><th>RegDst</th><th>ALUSrc</th><th>MemtoReg</th><th>RegWrite</th><th>MemRead</th><th>MemWrite</th><th>Branch</th><th>ALUOp</th></tr>
@@ -138,7 +138,8 @@
     <tr><td><b>beq</b></td><td>I-Mem → Regs → Mux → ALU → Mux (Mux chọn PC)</td></tr>
   </table></div>
   <div class="note"><p>Chu kỳ xung clock của datapath đơn chu kỳ bằng thời gian lệnh dài nhất, tức đường của lw. Ví dụ đề HK1 22–23 câu 17: I-Mem 500, Mux 100, Regs 220, ALU 180, D-Mem 1000 → 500 + 100 + 220 + 180 + 1000 + 100 + 220 = 2320 ps.</p></div>
-  <div class="tip"><p>Câu tự luận các năm đều là "thêm lệnh mới vào Hình 1" hoặc "khối nào là mạch tổ hợp / tuần tự". Nhớ nhanh: <b>bne</b> thêm tín hiệu Bne, cổng NOT cho Zero và cổng OR trước Mux chọn PC; <b>andi/ori</b> thêm Zero-extend + Mux (hằng không dấu) và mã ALUOp mới; <b>slti</b> không cần khối mới, chỉ thêm mã ALUOp để ALU control ra 0111; <b>j</b> thêm Shift left 2 cho Instruction[25-0], ghép 4 bit cao của PC + 4 và một Mux có tín hiệu Jump. Trình bày đủ 3 ý: khối thêm, giá trị tín hiệu điều khiển, các bước thực thi.</p></div>
+  <div class="trap"><p>Đề các năm <b>không thống nhất</b> cách cộng Mux. Phần lớn đề tính như bảng trên (lw không cộng Mux ALUSrc, vì hằng số đi qua Mux này song song với lúc đọc thanh ghi). Hai đề HK1 2018–2019 (câu 19) và HK1 2019–2020 (câu 10) thì cộng <b>mọi Mux</b> trên đường đi, nên lw = I-Mem + Mux + Regs + Mux + ALU + D-Mem + Mux + Regs. Khi làm bài: tính theo bảng trên trước; nếu không có phương án khớp thì thử cộng thêm một Mux (hoặc bớt Mux RegDst) rồi chọn phương án khớp.</p></div>
+  <div class="tip"><p>Câu tự luận từ 2019–2020 trở đi đều là "thêm lệnh mới vào Hình 1" hoặc "khối nào là mạch tổ hợp / tuần tự" (hai đề 2018–2019 hỏi pipeline, xem Chương 5). Nhớ nhanh: <b>bne</b> thêm tín hiệu Bne, cổng NOT cho Zero và cổng OR trước Mux chọn PC; <b>andi/ori</b> thêm Zero-extend + Mux (hằng không dấu) và mã ALUOp mới; <b>slti</b> không cần khối mới, chỉ thêm mã ALUOp để ALU control ra 0111; <b>j</b> thêm Shift left 2 cho Instruction[25-0], ghép 4 bit cao của PC + 4 và một Mux có tín hiệu Jump. Trình bày đủ 3 ý: khối thêm, giá trị tín hiệu điều khiển, các bước thực thi.</p></div>
   <div class="trap"><p>Câu "vừa chạy xong lệnh thứ k" hỏi ngõ ra của khối khi đang ở lệnh k: ngõ ra I-Mem là mã máy lệnh k, ALU result là kết quả ALU của lệnh k (với lw/sw là địa chỉ). Câu hỏi "đầu vào Sign-extend" là 16 bit Instruction[15-0], "đầu ra" mới là 32 bit đã mở rộng dấu.</p></div>
   <p class="src">Nguồn: slide Ch4 tr. 4, 6, 14 (công đoạn), 70 (tín hiệu điều khiển), 74–76 (ALU control), 77 (đơn chu kỳ).</p>
 </section>

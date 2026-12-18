@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học theo chương – Ôn thi KTMT cuối kỳ (IT006 + CE119)</title>
+<meta name="description" content="Lý thuyết Kiến trúc máy tính theo chương: tóm tắt, cách nhận dạng câu hỏi, ví dụ có lời giải, lỗi hay mất điểm.">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js"></script>
+</head>
+<body data-page="hoc" data-toc>
+<script src="assets/shell.js"></script>
+
+<!-- Mỗi chương là 1 <section class="lesson" id="chN">, mục lục bên trái trỏ tới id đó.
+     Khối có sẵn: p.sum (tóm tắt), table.ref trong div.tbl-scroll (bảng tra), div.tip (mẹo), div.note (ghi chú), div.trap (lỗi hay mất điểm),
+     ol.steps (các bước giải), pre.code > code.sql (code, có nút Copy), p.src (nguồn: slide + trang). -->
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Mục lục">
+  <p>Mục lục</p>
+  <a href="#ch1"><b>1</b>Khái niệm cơ bản &amp; hiệu suất</a>
+  <a href="#ch2"><b>2</b>Kiến trúc bộ lệnh MIPS</a>
+  <a href="#ch3"><b>3</b>Phép toán số học</a>
+  <a href="#ch4"><b>4</b>Bộ xử lý – datapath</a>
+  <a href="#ch5"><b>5</b>Pipeline</a>
+  <a href="#ch6"><b>6</b>Thực hành MIPS (CE119)</a>
+</nav>
+
+<main class="content">
+
+<div class="hero">
+  <p class="kicker">Lý thuyết IT006 + Thực hành CE119 · Học theo chương</p>
+  <h1>Kiến trúc máy tính theo chương</h1>
+  <p class="lede">Đề lý thuyết cuối kỳ gồm 30 câu trắc nghiệm (9 điểm) và 1 câu tự luận (1 điểm). Đếm trên 5 đề đã chép: khoảng một nửa số câu trắc nghiệm hỏi <b>Chương 4 (datapath)</b>, khoảng 1/5 hỏi <b>Chương 3 (nhân, chia, tràn số)</b>, khoảng 1/5 hỏi <b>Chương 5 (pipeline)</b>, phần còn lại hỏi mã máy lệnh MIPS (Chương 2). Câu tự luận năm nào cũng thuộc Chương 4. Nên đọc kỹ Chương 4 trước.</p>
+</div>
+
+<section class="lesson" id="ch1">
+  <h2><span class="no">1</span>Khái niệm cơ bản &amp; hiệu suất</h2>
+  <p class="sum">5 đề cuối kỳ đã chép không có câu riêng cho chương này. Nắm các công thức hiệu suất (performance) bên dưới để làm phần trắc nghiệm theo chương.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Đại lượng</th><th>Công thức</th></tr>
+    <tr><td><b>Clock cycle time</b> (chu kỳ xung clock) T</td><td>T = 1 / f (f là clock rate, tần số xung clock). 1 GHz ↔ 1 ns.</td></tr>
+    <tr><td><b>CPU time</b> (thời gian thực thi CPU)</td><td>CPU time = IC × CPI × T = IC × CPI / f (IC: số lệnh)</td></tr>
+    <tr><td><b>CPI</b> trung bình</td><td>CPI = Σ(CPIᵢ × ICᵢ) / IC</td></tr>
+    <tr><td><b>MIPS</b> (triệu lệnh mỗi giây)</td><td>MIPS = IC / (CPU time × 10⁶) = f / (CPI × 10⁶)</td></tr>
+    <tr><td><b>Performance</b> (hiệu suất)</td><td>Performance = 1 / thời gian thực thi. A nhanh hơn B n lần khi n = time<sub>B</sub> / time<sub>A</sub>.</td></tr>
+  </table></div>
+  <div class="trap"><p>Đổi đơn vị trước khi tính: 1 ns = 10⁻⁹ s, 1 ps = 10⁻¹² s, 1 GHz = 10⁹ Hz. Đề hỏi "tăng tần số bao nhiêu" thì tính f mới rồi mới so với f cũ.</p></div>
+  <p class="src">Nguồn: slide Ch1b tr. 5–8, 12, 16.</p>
+</section>
+
+<section class="lesson" id="ch2">
+  <h2><span class="no">2</span>Kiến trúc bộ lệnh MIPS</h2>
+  <p class="sum">Đề cuối kỳ hỏi chương này qua mã máy: đổi lệnh ra hex hoặc giải mã hex ra lệnh rồi tính tiếp trên datapath. Cần thuộc 3 định dạng lệnh, số thứ tự thanh ghi và opcode/funct của các lệnh hay gặp.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Định dạng</th><th>Các trường (số bit)</th><th>Lệnh</th></tr>
+    <tr><td><b>R-format</b></td><td>op 6 · rs 5 · rt 5 · rd 5 · shamt 5 · funct 6</td><td>add, sub, and, or, slt, sll, jr…</td></tr>
+    <tr><td><b>I-format</b></td><td>op 6 · rs 5 · rt 5 · immediate 16</td><td>lw, sw, beq, bne, addi, andi, ori, slti</td></tr>
+    <tr><td><b>J-format</b></td><td>op 6 · address 26</td><td>j, jal</td></tr>
+  </table></div>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Thanh ghi</th><th>Số</th><th>Thanh ghi</th><th>Số</th></tr>
+    <tr><td>$zero</td><td>0</td><td>$s0–$s7</td><td>16–23</td></tr>
+    <tr><td>$at</td><td>1</td><td>$t8–$t9</td><td>24–25</td></tr>
+    <tr><td>$v0–$v1</td><td>2–3</td><td>$k0–$k1</td><td>26–27</td></tr>
+    <tr><td>$a0–$a3</td><td>4–7</td><td>$gp, $sp, $fp</td><td>28, 29, 30</td></tr>
+    <tr><td>$t0–$t7</td><td>8–15</td><td>$ra</td><td>31</td></tr>
+  </table></div>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Lệnh</th><th>opcode / funct (hex)</th><th>Lệnh</th><th>opcode (hex)</th></tr>
+    <tr><td>add / sub</td><td>0 / 20, 0 / 22</td><td>lw / sw</td><td>23 / 2B</td></tr>
+    <tr><td>and / or</td><td>0 / 24, 0 / 25</td><td>beq / bne</td><td>04 / 05</td></tr>
+    <tr><td>slt</td><td>0 / 2A</td><td>addi / slti</td><td>08 / 0A</td></tr>
+    <tr><td>sll / jr</td><td>0 / 00, 0 / 08</td><td>andi / ori</td><td>0C / 0D</td></tr>
+    <tr><td></td><td></td><td>j / jal</td><td>02 / 03</td></tr>
+  </table></div>
+  <ol class="steps">
+    <li><b>Đổi lệnh ra mã máy</b>: xác định định dạng → điền từng trường bằng nhị phân → ghép 32 bit → chia nhóm 4 bit ra hex.</li>
+    <li><b>Ví dụ</b>: add $t0, $s1, $s2 → op 0, rs = 17, rt = 18, rd = 8, shamt 0, funct 0x20 → 000000 10001 10010 01000 00000 100000 = <b>0x02324020</b>.</li>
+    <li><b>Địa chỉ rẽ nhánh</b> (beq/bne): PC + 4 + (immediate có dấu × 4). <b>Địa chỉ j</b>: 4 bit cao của PC + 4, ghép address × 4.</li>
+  </ol>
+  <div class="trap"><p>Viết lệnh thì <code>lw rt, offset(rs)</code> và <code>add rd, rs, rt</code>, nhưng trong mã máy luôn là rs rồi mới tới rt (rồi rd). Đọc mã máy lw/sw thì thanh ghi nền là rs (bit 25–21), thanh ghi dữ liệu là rt (bit 20–16).</p></div>
+  <p class="src">Nguồn: slide Ch2 (tiếp theo 1) tr. 10–13, 33; Ch2 (tiếp theo 2) tr. 9–14; thẻ MIPS Reference Data.</p>
+</section>
+
+<section class="lesson" id="ch3">
+  <h2><span class="no">3</span>Phép toán số học</h2>
+  <p class="sum">Mỗi đề có khoảng 6 câu: cộng/trừ có tràn số, chạy tay phần cứng nhân hoặc chia (hỏi giá trị thanh ghi sau vòng lặp thứ k), lệnh mult/div lưu kết quả ở đâu, số vòng lặp.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Nội dung</th><th>Ý chính</th></tr>
+    <tr><td><b>Overflow</b> (tràn số) khi cộng/trừ số có dấu n bit</td><td>Phạm vi −2ⁿ⁻¹ … 2ⁿ⁻¹ − 1. Overflow = c<sub>n−1</sub> XOR c<sub>n</sub> (số nhớ vào và số nhớ ra của bit dấu). Dấu hiệu nhanh: cộng hai số cùng dấu mà kết quả khác dấu.</td></tr>
+    <tr><td><b>Phần cứng nhân</b> (phiên bản 1)</td><td>Multiplicand (số bị nhân) 2n bit dịch trái, Multiplier (số nhân) n bit dịch phải, ALU 2n bit, Product (tích) 2n bit. Lặp <b>n</b> vòng.</td></tr>
+    <tr><td><b>Phần cứng chia</b> (phiên bản 1)</td><td>Divisor (số chia) 2n bit dịch phải, khởi tạo nằm ở nửa cao; Remainder (số dư) 2n bit, khởi tạo bằng số bị chia; Quotient (thương) n bit dịch trái. Lặp <b>n + 1</b> vòng.</td></tr>
+    <tr><td><b>mult / div</b> trong MIPS</td><td>mult: HI = 32 bit cao của tích, LO = 32 bit thấp. div: LO = thương, HI = số dư. Lấy ra bằng mfhi, mflo.</td></tr>
+  </table></div>
+  <p>Mỗi vòng của phép nhân:</p>
+  <ol class="steps">
+    <li>Nếu Multiplier[0] = 1 thì Product = Product + Multiplicand.</li>
+    <li>Dịch Multiplicand sang trái 1 bit.</li>
+    <li>Dịch Multiplier sang phải 1 bit.</li>
+  </ol>
+  <p>Mỗi vòng của phép chia:</p>
+  <ol class="steps">
+    <li>Remainder = Remainder − Divisor.</li>
+    <li>Nếu Remainder ≥ 0: dịch Quotient trái 1 bit, bit mới = 1. Nếu Remainder &lt; 0: cộng Divisor trả lại cho Remainder, dịch Quotient trái 1 bit, bit mới = 0.</li>
+    <li>Dịch Divisor sang phải 1 bit.</li>
+  </ol>
+  <div class="tip"><p>Ví dụ (đề HK1 22–23, câu 3): 7 / 3, số 3 bit, thanh ghi 6 bit. Khởi tạo Divisor = 011 000, Remainder = 000 111. Vòng 1: 7 − 24 &lt; 0, trả lại, Divisor = 12. Vòng 2: 7 − 12 &lt; 0, trả lại, Divisor = 6. Vòng 3: 7 − 6 = 1, Quotient = 001, Divisor = 3. Sau vòng 3: Divisor = 000011, Remainder = 000001.</p></div>
+  <div class="trap"><p>Phép chia có n + 1 vòng, phép nhân chỉ có n vòng. "Sau vòng lặp thứ k" là sau khi đã làm xong cả bước dịch của vòng k. Một số đề ghi "số có dấu" nhưng các phương án lại tính như số không dấu: xem ghi chú ở từng câu trong Đề các năm.</p></div>
+  <p class="src">Nguồn: slide Ch3 tr. 7–9 (tràn số), 13–18 (phép nhân), 22–24 (phép chia).</p>
+</section>
+
+<section class="lesson" id="ch4">
+  <h2><span class="no">4</span>Bộ xử lý – datapath</h2>
+  <p class="sum">Chương nặng nhất: khoảng 14 câu trắc nghiệm và câu tự luận. Mọi câu đều dựa trên Hình 1 (datapath đơn chu kỳ cho 8 lệnh add, sub, and, or, slt, lw, sw, beq; có đề thêm đường cho j). Cần thuộc bảng tín hiệu điều khiển, mã ALU control và cách tính critical path.</p>
+  <p>5 công đoạn của một lệnh: Instruction Fetch (nạp lệnh) → Instruction Decode &amp; Operand Fetch (giải mã, đọc thanh ghi) → ALU (thực thi) → Memory Access (truy xuất bộ nhớ, chỉ lw/sw) → Result Write (ghi kết quả).</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Lệnh</th><th>RegDst</th><th>ALUSrc</th><th>MemtoReg</th><th>RegWrite</th><th>MemRead</th><th>MemWrite</th><th>Branch</th><th>ALUOp</th></tr>
+    <tr><td><b>R-type</b></td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>10</td></tr>
+    <tr><td><b>lw</b></td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>00</td></tr>
+    <tr><td><b>sw</b></td><td>X</td><td>1</td><td>X</td><td>0</td><td>0</td><td>1</td><td>0</td><td>00</td></tr>
+    <tr><td><b>beq</b></td><td>X</td><td>0</td><td>X</td><td>0</td><td>0</td><td>0</td><td>1</td><td>01</td></tr>
+  </table></div>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>ALU control</th><th>Phép</th><th>Dùng cho</th></tr>
+    <tr><td>0000 / 0001</td><td>AND / OR</td><td>and / or (ALUOp 10, theo funct)</td></tr>
+    <tr><td>0010</td><td>add</td><td>add; lw và sw (ALUOp 00, tính địa chỉ)</td></tr>
+    <tr><td>0110</td><td>subtract</td><td>sub; beq (ALUOp 01, xét cờ Zero)</td></tr>
+    <tr><td>0111</td><td>set on less than</td><td>slt</td></tr>
+    <tr><td>1100</td><td>NOR</td><td>không dùng cho 8 lệnh</td></tr>
+  </table></div>
+  <p><b>Critical path</b> (đường đi dài nhất) theo cách tính trong các đề UIT (cộng thời gian các khối trên đường; Mux RegDst được tính với lệnh có ghi thanh ghi):</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Lệnh</th><th>Đường đi</th></tr>
+    <tr><td><b>R-type</b></td><td>I-Mem → Mux → Regs → Mux → ALU → Mux → Regs</td></tr>
+    <tr><td><b>lw</b></td><td>I-Mem → Mux → Regs → ALU → D-Mem → Mux → Regs</td></tr>
+    <tr><td><b>sw</b></td><td>I-Mem → Regs → ALU → D-Mem</td></tr>
+    <tr><td><b>beq</b></td><td>I-Mem → Regs → Mux → ALU → Mux (Mux chọn PC)</td></tr>
+  </table></div>
+  <div class="note"><p>Chu kỳ xung clock của datapath đơn chu kỳ bằng thời gian lệnh dài nhất, tức đường của lw. Ví dụ đề HK1 22–23 câu 17: I-Mem 500, Mux 100, Regs 220, ALU 180, D-Mem 1000 → 500 + 100 + 220 + 180 + 1000 + 100 + 220 = 2320 ps.</p></div>
+  <div class="tip"><p>Câu tự luận các năm đều là "thêm lệnh mới vào Hình 1" hoặc "khối nào là mạch tổ hợp / tuần tự". Nhớ nhanh: <b>bne</b> thêm tín hiệu Bne, cổng NOT cho Zero và cổng OR trước Mux chọn PC; <b>andi/ori</b> thêm Zero-extend + Mux (hằng không dấu) và mã ALUOp mới; <b>slti</b> không cần khối mới, chỉ thêm mã ALUOp để ALU control ra 0111; <b>j</b> thêm Shift left 2 cho Instruction[25-0], ghép 4 bit cao của PC + 4 và một Mux có tín hiệu Jump. Trình bày đủ 3 ý: khối thêm, giá trị tín hiệu điều khiển, các bước thực thi.</p></div>
+  <div class="trap"><p>Câu "vừa chạy xong lệnh thứ k" hỏi ngõ ra của khối khi đang ở lệnh k: ngõ ra I-Mem là mã máy lệnh k, ALU result là kết quả ALU của lệnh k (với lw/sw là địa chỉ). Câu hỏi "đầu vào Sign-extend" là 16 bit Instruction[15-0], "đầu ra" mới là 32 bit đã mở rộng dấu.</p></div>
+  <p class="src">Nguồn: slide Ch4 tr. 4, 6, 14 (công đoạn), 70 (tín hiệu điều khiển), 74–76 (ALU control), 77 (đơn chu kỳ).</p>
+</section>
+
+<section class="lesson" id="ch5">
+  <h2><span class="no">5</span>Pipeline</h2>
+  <p class="sum">Mỗi đề có khoảng 6 câu: tính thời gian chạy một đoạn lệnh có và không có forwarding, so sánh pipeline với không pipeline, nhận dạng 3 loại xung đột (hazard).</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Đại lượng</th><th>Cách tính</th></tr>
+    <tr><td>Chu kỳ pipeline</td><td>= công đoạn dài nhất</td></tr>
+    <tr><td>n lệnh, 5 tầng</td><td>(5 + n − 1 + số chu kỳ dừng) × chu kỳ pipeline</td></tr>
+    <tr><td>1 lệnh khi có pipeline</td><td>5 × chu kỳ pipeline (pipeline không làm từng lệnh nhanh hơn)</td></tr>
+    <tr><td>Không pipeline, đơn chu kỳ</td><td>mỗi lệnh = tổng thời gian 5 công đoạn</td></tr>
+  </table></div>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Xung đột</th><th>Khi nào</th></tr>
+    <tr><td><b>Structural hazard</b> (xung đột cấu trúc)</td><td>Hai lệnh cùng cần một khối phần cứng trong cùng chu kỳ.</td></tr>
+    <tr><td><b>Data hazard</b> (xung đột dữ liệu)</td><td>Lệnh sau cần kết quả của lệnh trước mà kết quả chưa có.</td></tr>
+    <tr><td><b>Control hazard</b> (xung đột điều khiển)</td><td>Ngay sau lệnh nhảy/rẽ nhánh, chưa biết địa chỉ lệnh kế tiếp.</td></tr>
+  </table></div>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Lệnh dùng kết quả nằm ở</th><th>Không forwarding</th><th>Full forwarding</th></tr>
+    <tr><td>Ngay sau lệnh ghi</td><td>dừng 2 chu kỳ</td><td>0 (nếu lệnh ghi là lw: dừng 1, gọi là load-use)</td></tr>
+    <tr><td>Cách 1 lệnh</td><td>dừng 1 chu kỳ</td><td>0</td></tr>
+    <tr><td>Cách 2 lệnh trở lên</td><td>0</td><td>0</td></tr>
+  </table></div>
+  <div class="tip"><p>Ví dụ (đề HK1 22–23, câu 18): lw $t3, 40($s4) / add $t2, $t3, $s0 / sw $s1, 50($t2). Không forwarding: add chờ lw 2 chu kỳ, sw chờ add 2 chu kỳ → 5 + 2 + 4 = 11. Full forwarding: chỉ lw → add dừng 1 → 5 + 2 + 1 = 8.</p></div>
+  <div class="trap"><p>Đọc kỹ từng thanh ghi trước khi đếm phụ thuộc: hai câu liền nhau trong một đề có thể chỉ khác 32($s2) và 32($t2). sw cũng "đọc" thanh ghi dữ liệu rt, nên vẫn có thể phải chờ.</p></div>
+  <p class="src">Nguồn: slide Ch5 tr. 3, 12–13 (tăng tốc), 17–18 (các loại xung đột), 23–25, 29–30 (forwarding), 32–37 (xung đột điều khiển).</p>
+</section>
+
+<section class="lesson" id="ch6">
+  <h2><span class="no">6</span>Thực hành MIPS trên MARS (CE119)</h2>
+  <p class="sum">Thi code trên máy, không mở tài liệu. Web chưa có đề thực hành thật nên dùng khung tự đề xuất: 75 phút, 4 câu (nhập/xuất 2 điểm, vòng lặp 2,5 điểm, mảng/chuỗi 2,5 điểm, thủ tục 3 điểm), bài lấy theo nội dung Lab 1–5. Phải thuộc lòng bảng syscall và khung chương trình.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>$v0</th><th>Syscall</th><th>Tham số / kết quả</th></tr>
+    <tr><td>1</td><td>In số nguyên</td><td>$a0 = số</td></tr>
+    <tr><td>4</td><td>In chuỗi</td><td>$a0 = địa chỉ chuỗi (kết thúc bằng 0)</td></tr>
+    <tr><td>5</td><td>Đọc số nguyên</td><td>kết quả trong $v0</td></tr>
+    <tr><td>8</td><td>Đọc chuỗi</td><td>$a0 = địa chỉ vùng nhớ, $a1 = số ký tự tối đa</td></tr>
+    <tr><td>10</td><td>Kết thúc chương trình</td><td></td></tr>
+    <tr><td>11 / 12</td><td>In / đọc một ký tự</td><td>$a0 = ký tự / kết quả trong $v0</td></tr>
+  </table></div>
+  <pre class="code"><code>.data
+nhac:  .asciiz "Nhap n: "
+mang:  .word 3, 7, 1, 9        # mảng word: phần tử i ở địa chỉ mang + 4*i
+.text
+main:
+    li   $v0, 4
+    la   $a0, nhac
+    syscall                     # in chuỗi nhắc
+    li   $v0, 5
+    syscall                     # đọc n vào $v0
+    move $a0, $v0
+    jal  ham                    # gọi thủ tục, địa chỉ quay về nằm trong $ra
+    li   $v0, 10
+    syscall                     # kết thúc
+
+ham:                            # thủ tục có gọi thủ tục khác thì phải cất $ra
+    addi $sp, $sp, -4
+    sw   $ra, 0($sp)
+    # ... thân thủ tục ...
+    lw   $ra, 0($sp)
+    addi $sp, $sp, 4
+    jr   $ra</code></pre>
+  <div class="trap"><p>Hay mất điểm khi thi thực hành: quên syscall 10 nên chương trình chạy lan sang thủ tục bên dưới; chỉ số mảng word quên nhân 4 (sll 2); syscall 8 giữ lại ký tự xuống dòng '\n' ở cuối chuỗi; thủ tục đệ quy quên cất $ra và các thanh ghi $s trên stack.</p></div>
+  <p class="src">Nguồn: Lab 1–5 CE119 và hướng dẫn sử dụng MARS (bảng syscall). Mỗi bài mẫu trong phần Thực hành đã chạy thật trên MARS 4.5.</p>
+</section>
+
+</main>
+</div>
+<!-- MO-DUN: script mô-đun môn (assets/mod-*.js) đặt ở đây, trước on-thi.js -->
+<script src="assets/app.js"></script>
+</body>
+</html>

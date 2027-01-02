@@ -52,6 +52,7 @@
       p.appendChild(b);
     });
     if (window.HINH) window.HINH.ve(root);
+    if (window.MP) window.MP.ve(root);
     reveal(root);
   };
 
@@ -60,7 +61,7 @@
     new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -5% 0px' });
   function reveal(root) {
     if (!io) return;
-    $$('.card, article.q, .tile, .door, .fig-box, .tip, .trap, .note, .lesson > h2, .lesson > p, .lesson > .tbl-scroll', root)
+    $$('.card, article.q, .tile, .door, .fig-box, .tip, .trap, .note, .vd, .lesson > h2, .lesson > p, .lesson > .tbl-scroll', root)
       .filter(el => !el.classList.contains('rv')).forEach(el => {
         el.classList.add('rv');
         if (el.matches('.tile, .door')) el.style.setProperty('--d', `${[...el.parentNode.children].indexOf(el) * 70}ms`); // các ô hiện lần lượt

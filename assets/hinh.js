@@ -2,7 +2,7 @@
    - datapath đơn chu kỳ 8 lệnh (Hình 1 của các đề), bấm chọn lệnh để tô đường đi của lệnh đó;
    - phần cứng nhân / chia phiên bản 1 (Chương 3);
    - nền mạch điện chuyển động ở đầu trang.
-   Chỗ đặt hình: <div class="fig" data-fig="datapath|nhan|chia"></div>. app.js gọi HINH.ve(khung) sau mỗi lần vẽ trang. */
+   Chỗ đặt hình: <div class="fig" data-fig="datapath|nhan|chia|bne|ext|jump"></div>. app.js gọi HINH.ve(khung) sau mỗi lần vẽ trang. */
 (function () {
   'use strict';
   let seq = 0;
@@ -125,7 +125,30 @@
       `<g class="nodes">${ends}</g></svg>`;
   }
 
-  const VE = { datapath, nhan: () => phanCung(false), chia: () => phanCung(true) };
+  /* các khối phải thêm vào Hình 1 để chạy lệnh mới (câu tự luận): khối mới tô màu (class on) */
+  function themLenh(k) {
+    const id = ++seq, A = ` marker-end="url(#a${id})"`;
+    const w = (d, mui = true) => `<path class="w" d="${d}"${mui ? A : ''}/>`;
+    const ctl = (d, x, y, s) => `<path class="ctl" d="${d}"${A}/>${txt(x, y, s, 'cl')}`;
+    const khoi = (x, y, wd, h, t, moi, t2) => `<g class="u${moi ? ' on' : ''}"><rect x="${x}" y="${y}" width="${wd}" height="${h}" rx="4"/>${mid(x + wd / 2, y + h / 2 + (t2 ? -3 : 4), t, 'b')}${t2 ? mid(x + wd / 2, y + h / 2 + 12, t2, 'sm') : ''}</g>`;
+    const mux = (x, y, h, tren, duoi, moi) => `<g class="u${moi ? ' on' : ''}"><rect x="${x}" y="${y}" width="28" height="${h}" rx="13"/>${mid(x + 14, y + h / 2 + 3, 'Mux', 'mx')}${mid(x + 14, y + 20, tren, 'mx')}${mid(x + 14, y + h - 12, duoi, 'mx')}</g>`;
+    const [cao, than, cap] = {
+      bne: [180, ctl('M52 30H190', 8, 34, 'Branch') + w('M52 60H190') + txt(8, 64, 'Zero') + w('M110 60V100H130') + khoi(130, 87, 42, 26, 'NOT', 1) + w('M172 100H190') + ctl('M52 130H190', 8, 134, 'Bne') +
+        khoi(190, 17, 56, 56, 'AND') + khoi(190, 87, 56, 56, 'AND', 1) + w('M246 45H272V68H300') + w('M246 115H272V92H300') + khoi(300, 52, 56, 56, 'OR', 1) +
+        ctl('M356 80H372V168H454V132', 380, 163, 'PCSrc') + txt(384, 52, 'PC + 4') + w('M420 48H440') + txt(384, 116, 'Đích') + w('M414 112H440') + mux(440, 30, 100, '0', '1') + w('M468 80H500') + khoi(500, 58, 46, 44, 'PC'),
+        'bne: đảo Zero rồi AND với tín hiệu Bne. PCSrc = Branch·Zero + Bne·(NOT Zero).'],
+      ext: [172, txt(6, 84, 'Instruction[15–0]') + w('M98 80H140V40H170') + w('M140 80V120H170') + khoi(170, 20, 104, 40, 'Sign-extend', 0, '16 → 32 bit') + khoi(170, 100, 104, 40, 'Zero-extend', 1, '16 → 32 bit') +
+        w('M274 40H330') + w('M274 120H330') + mux(330, 20, 120, '1', '0', 1) + ctl('M344 166V142', 352, 162, 'ExtOp (từ Control)') + w('M358 80H410') + khoi(410, 58, 130, 44, 'Mux ALUSrc', 0, 'ngõ 1, rồi vào ALU'),
+        'andi, ori: hằng phải mở rộng bằng 0, nên thêm Zero-extend và Mux chọn. ExtOp = 0 với andi/ori, = 1 với lw/sw/beq.'],
+      jump: [212, txt(6, 44, 'Instruction[25–0]') + w('M98 40H140') + khoi(140, 20, 90, 40, 'Shift left 2', 1, '26 → 28 bit') + w('M230 40H270') + khoi(270, 20, 104, 56, 'Ghép bit', 1, '4 bit + 28 bit') +
+        txt(130, 104, '(PC + 4)[31–28]') + w('M216 100H250V64H270') + w('M374 48H430') + txt(232, 143, 'PC + 4') + w('M270 139H300') + txt(226, 185, 'Đích beq') + w('M274 181H300') + mux(300, 120, 80, '0', '1') +
+        w('M328 160H430') + mux(430, 28, 152, '1', '0', 1) + ctl('M444 206V182', 452, 203, 'Jump (từ Control)') + w('M458 104H500') + khoi(500, 82, 46, 44, 'PC'),
+        'j: dịch trái 2, ghép 4 bit cao của PC + 4, rồi thêm một Mux có tín hiệu Jump ngay trước PC.'],
+    }[k];
+    return `<div class="fig-box"><div class="fig-scroll"><svg class="dp hw" viewBox="0 0 556 ${cao}" role="img" aria-label="${cap}">${defs(id)}${than}</svg></div><p class="fig-cap muted">${cap} Khối tô màu là khối thêm mới.</p></div>`;
+  }
+
+  const VE = { bne: () => themLenh('bne'), ext: () => themLenh('ext'), jump: () => themLenh('jump'), datapath, nhan: () => phanCung(false), chia: () => phanCung(true) };
   function ve(root = document) {
     root.querySelectorAll('.fig[data-fig]:not([data-ok])').forEach(f => {
       const fn = VE[f.dataset.fig];

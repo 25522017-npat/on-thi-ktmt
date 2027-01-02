@@ -114,7 +114,10 @@ function kiemTra() {
         if (/^(https?:|mailto:|#|data:|javascript:)/.test(u)) continue;
         const [file, hash] = u.split('#');
         assert.ok(fs.existsSync(path.join(path.dirname(f), file)), `${rel}: link tới file không có: ${u}`);
-        if (file === 'de-thi.html' && hash) assert.ok(EXAMS.some(e => e.id === decodeURIComponent(hash)), `${rel}: không có đề '${hash}'`);
+        if (file === 'de-thi.html' && hash) { // #mã-đề hoặc #mã-đề/câu
+          const [de, cau] = decodeURIComponent(hash).split('/'), e = EXAMS.find(e => e.id === de);
+          assert.ok(e && (!cau || e.parts.some(p => String(p.id) === cau)), `${rel}: không có đề hoặc câu '${hash}'`);
+        }
       }
     }
   });

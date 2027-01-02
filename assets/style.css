@@ -316,7 +316,7 @@ table.matrix-dang td, table.matrix-dang th { text-align: center; }
 .fig-box { margin: 10px 0 14px; }
 .fig-scroll { overflow-x: auto; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
 .fig-scroll svg { display: block; width: 100%; height: auto; min-width: 720px; }
-.fig-scroll svg.hw { min-width: 330px; }
+.fig-scroll svg.hw { min-width: 330px; max-width: 640px; margin: auto; }
 .fig-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
 .dp text { fill: var(--ink); font: 10.5px var(--font); }
 .dp text.b { font-weight: 700; font-size: 11.5px; }
@@ -407,3 +407,71 @@ body[data-page="dethi"] #view { padding-bottom: 90px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } .rv { opacity: 1; transform: none; } }
 @media print { .rv { opacity: 1 !important; transform: none !important; } svg.circuit, .fig-ctl, .dt-bar { display: none; } .fig-scroll svg { min-width: 0; } }
+
+/* ======================= trang Học: ví dụ, tự kiểm tra, thống kê ======================= */
+.toc .con { display: none; padding-left: 20px; font-size: 13.5px; }
+.toc div:has(> .on) > .con, .toc.open .con { display: flex; }
+.toc .con b { min-width: 24px; }
+.vd { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px; margin: 14px 0; background: var(--panel); }
+.vd::before { content: "Ví dụ"; display: block; font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.vd > p:first-of-type { margin-top: 0; } .vd > :last-child { margin-bottom: 0; }
+.vd .steps > li { background: var(--bg); }
+.tu { border: 1px dashed var(--line); border-radius: 10px; padding: 12px 16px; margin: 22px 0 14px; }
+.tu > p { margin: 0 0 6px; font-weight: 700; }
+.tu details { border-top: 1px solid var(--line); padding: 8px 0; }
+.tu summary { cursor: pointer; } .tu details p { margin: 6px 0 0 18px; }
+.tang { display: grid; gap: 6px; margin: 14px 0; }
+.tang > div { display: grid; grid-template-columns: 180px 1fr; gap: 4px 16px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.ct { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; font-weight: 700; color: var(--muted); }
+.ct span { padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); text-align: center; }
+.ct small { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.ct .kq { border-color: var(--accent); background: var(--accent-soft); }
+.ngan { display: flex; flex-wrap: wrap; gap: 20px; margin: 10px 0; }
+.ngan table { border-collapse: collapse; font: 13px var(--mono); margin-top: 4px; }
+.ngan td { border: 1px solid var(--line); padding: 5px 10px; min-width: 96px; height: 29px; }
+.ngan .dang td { background: var(--accent-soft); font-weight: 700; }
+b.sai, .mp-loi { color: var(--badb); } b.dung { color: var(--okb); }
+.tk td { vertical-align: middle; } .tk td:first-child { min-width: 170px; } .tk td:not(:first-child, .thanh) { white-space: nowrap; }
+.tk .thanh { min-width: 150px; white-space: nowrap; }
+.thanh span { display: inline-block; height: 12px; width: calc((100% - 34px) * var(--r)); background: var(--accent); border-radius: 0 4px 4px 0; vertical-align: middle; margin-right: 8px; }
+.tk details { font-size: 13px; color: var(--muted); margin-top: 2px; } .tk summary { cursor: pointer; }
+.tk details span { display: block; margin: 3px 0; }
+.hoc-lai { font-size: 14px; margin: 10px 0 0; }
+article.q.toi { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* ======================= công cụ chạy từng bước (assets/mo-phong.js) ======================= */
+.mp { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 14px 0; background: var(--panel); }
+.vd .mp, .mp[data-tinh] { border: 0; padding: 0; margin: 8px 0; background: none; }
+.mp .fig-ctl { margin-top: 0; }
+.mp-o { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0; }
+.mp-o label { display: grid; gap: 3px; font-size: 13px; color: var(--muted); max-width: 100%; }
+.mp-o .dai { flex: 1 1 260px; }
+.mp-o :is(input, select, textarea) { font: 14px var(--mono); padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); max-width: 100%; }
+.mp-o textarea, .mp-o .dai input { width: 100%; box-sizing: border-box; }
+.mp-di { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+.mp-b td code, .mp-b small { white-space: nowrap; } .mp-b td > small { display: block; color: var(--muted); font-size: 12px; }
+.mp-b tr.to td { background: var(--hl); } .mp-b tr.mo td { color: var(--muted); }
+.mp-b.ref { font-size: 14px; }
+.mp-kq { margin: 10px 0 0; } .mp-ly { margin: 8px 0; padding-left: 22px; font-size: 14px; }
+.mp-tr { display: flex; gap: 2px; margin: 8px 0; overflow-x: auto; }
+.mp-tr > div { padding: 7px 6px; text-align: center; font-size: 13px; border-radius: 6px; display: grid; gap: 2px; align-content: start; background: color-mix(in srgb, var(--c) 20%, var(--panel)); border-top: 3px solid var(--c); }
+.mp-tr small { color: var(--muted); font-size: 11.5px; } .mp-tr code { background: none; border: 0; padding: 0; white-space: nowrap; } .mp-tr span { font-size: 12px; }
+.tr0, .s0 { --c: var(--accent); } .tr1, .s1 { --c: var(--kw); } .tr2, .s2 { --c: var(--warnb); } .tr3, .s3 { --c: var(--accent-2); } .tr4, .s4 { --c: var(--okb); } .tr5 { --c: var(--badb); }
+.dl { margin: 12px 0; } .dl-h { margin-top: 10px; } .dl-h small { color: var(--muted); margin-left: 8px; }
+.mp-nib, .mp-cot, .mp-pl { border-collapse: separate; border-spacing: 2px; font: 13px var(--mono); margin: 8px 0; }
+.mp-nib td, .mp-nib th { padding: 3px 7px; text-align: center; background: var(--panel-2); border-radius: 4px; }
+.mp-nib th { color: var(--accent); font-size: 15px; }
+.mp-cot td { min-width: 24px; padding: 4px 3px; text-align: center; font-size: 15px; } .mp-cot th { text-align: left; padding-right: 10px; font: 600 13px var(--font); white-space: nowrap; }
+.mp-cot .nho td { color: var(--muted); font-size: 13px; } .mp-cot .nho small { display: block; font-size: 10px; }
+.mp-cot .nho .kep { background: var(--warn); color: var(--ink); border-radius: 4px; font-weight: 700; }
+.mp-cot .tong td { border-top: 2px solid var(--ink); font-weight: 700; }
+.mp-pl th { font-weight: 600; padding: 4px 8px; text-align: center; color: var(--muted); font-size: 12.5px; }
+.mp-pl tr > th:first-child { text-align: left; white-space: nowrap; position: sticky; left: 0; background: var(--panel); color: var(--ink); }
+.mp-pl td { min-width: 40px; padding: 5px 3px; text-align: center; border-radius: 5px; }
+.mp-pl td[class^="s"] { background: color-mix(in srgb, var(--c) 24%, var(--panel)); }
+.mp-pl .nop th:first-child { color: var(--muted); font-style: italic; } .mp-pl .rong { color: var(--muted); background: var(--panel-2); }
+.mp-pl .kep, .mp-pl .huy { outline: 2px solid var(--badb); outline-offset: -2px; } .mp-pl .huy { color: var(--badb); }
+.mp-dg .kh { display: inline-block; padding: 2px 7px; margin: 2px 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); text-align: center; font-size: 13px; }
+.mp-dg .kh small { display: block; color: var(--muted); } .mp-dg i { color: var(--muted); margin: 0 3px; font-style: normal; }
+@media (max-width: 560px) { .tang > div { grid-template-columns: 1fr; } .tk .thanh { min-width: 110px; } .mp-pl td { min-width: 34px; } }
+@media print { .mp-o, .mp-di, .mp .fig-ctl { display: none; } .tu details > p { display: block; } }

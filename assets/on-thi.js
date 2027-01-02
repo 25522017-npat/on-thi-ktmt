@@ -153,6 +153,9 @@
       (a.alt || []).forEach((x, i) => { h += `<div class="blk-h">Cách viết khác${a.alt.length > 1 ? ' ' + (i + 1) : ''}</div>${code(x, a.lang)}`; });
       if (a.giaiHtml) h += a.giaiHtml;
       if (a.note) h += `<div class="giai"><b>Giải thích.</b> ${esc(a.note)}</div>`;
+      if (a.hinh && a.hinh[0] === 'fig') h += `<div class="blk-h">Sơ đồ khối thêm vào</div><div class="fig" data-fig="${esc(a.hinh[1])}"></div>`;
+      else if (a.hinh) h += `<div class="blk-h">Chạy từng bước</div>` + a.hinh.slice(1).map(v => `<div class="mp" data-tinh data-mp="${esc(a.hinh[0])}" data-v="${esc(v)}"></div>`).join('');
+      if (a.hoc) h += `<p class="hoc-lai">Học lại: <a href="hoc.html#${a.hoc[2]}" target="_blank" rel="noopener">${esc(a.hoc[1])}</a></p>`;
       if (a.dang) h += `<div class="tags"><span class="tag">Dạng: ${esc(a.dang)}</span></div>`;
       return h + `<p class="muted">Nguồn câu: ${esc(a.nguon || p.nguon || (e.tuSinh ? 'câu tự soạn' : e.ten))}</p>`;
     }
@@ -171,7 +174,7 @@
     const view = $('#view'), tabs = $('#tabs');
     if (!EXAMS.length) { view.innerHTML = '<p class="card">Chưa có đề nào trong assets/exams.js.</p>'; return; }
     const draw = () => {
-      const e = EXAMS.find(x => x.id === decodeURIComponent(location.hash.slice(1))) || EXAMS[0];
+      const e = EXAMS.find(x => x.id === decodeURIComponent(location.hash.slice(1)).split('/')[0]) || EXAMS[0]; // #mã-đề hoặc #mã-đề/câu
       tabs.innerHTML = (SITE.nhanh || [{ id: undefined }]).map(n => {
         const ds = EXAMS.filter(x => !n.id || x.nhanh === n.id);
         return ds.length ? (n.ten ? `<span class="muted">${esc(n.ten)}:</span>` : '') + ds.map(x => `<a href="#${esc(x.id)}"${x === e ? ' class="on" aria-current="true"' : ''}>${esc(x.ma || x.ten)}</a>`).join('') : '';
@@ -217,8 +220,12 @@
       bar();
       decorate(view);
     };
-    addEventListener('hashchange', () => { draw(); scrollTo(0, 0); });
-    draw();
+    const toiCau = () => { // link từ bảng thống kê trang Học: cuộn tới đúng câu
+      const cau = decodeURIComponent(location.hash).split('/')[1], art = cau && view.querySelector(`article.q[data-id="${CSS.escape(cau)}"]`);
+      if (art) { art.classList.add('toi'); art.scrollIntoView({ block: 'center', behavior: 'instant' }); } else scrollTo(0, 0);
+    };
+    addEventListener('hashchange', () => { draw(); toiCau(); });
+    draw(); if (location.hash.includes('/')) toiCau();
   }
 
   /* ======================= trang Luyện tập (luyen-tap.html) =======================

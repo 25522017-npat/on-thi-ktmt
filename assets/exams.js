@@ -1078,4 +1078,126 @@ EXAMS.push(
   deTH(3, [['io4', 2], ['lap6', 2.5], ['mang5', 2.5], ['tt3', 3]]),
 );
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { BOI_CANH, EXAMS, DE_TH, cauTH };
+// Hình chạy từng bước trong lời giải (vẽ bằng assets/mo-phong.js): 'đề/câu': [loại, data-v], nhiều hình thì [loại, v1, v2…].
+// tests/hoc.test.mjs tính lại từng mục rồi so với đáp án của câu.
+const DOAN = { // đoạn lệnh dùng cho cả hai trường hợp không forwarding và full forwarding
+  a: 'lw $t3, 40($s4); sw $t3, 50($t2); add $t3, $t3, $s0', b: 'add $s1, $s5, $s3; sw $s1, 0($s2); lw $s1, 4($s2); nop; add $s5, $s5, $s1',
+  c: 'lw $t3, 40($s4); add $t2, $t3, $s0; sw $s1, 50($t2)', d: 'lw $s1, 20($s6); sub $t1, $t2, $s2; sw $s1, 50($t2); add $s1, $t2, $t1',
+  e: 'lw $s1, 20($s6); sub $t1, $t2, $s2; sw $s6, 50($t1)', g: 'sub $s1, $s2, $t1; lw $s2, 0($s1); sw $s1, 4($s2); add $s2, $s2, $s1',
+  h: 'lw $s1, 40($s2); add $s2, $t3, $t3; add $s1, $s1, $s2; sw $s1, 20($s2)',
+};
+const hai = d => ['pipe', `${d}|khong|`, `${d}|full|`];
+const HINH_GIAI = {
+  '2526-1/1': ['nhan', '22|43|6|4'], '2526-1/16': ['nhan', '22|43|6|3'], '2425-1/1': ['nhan', '54|43|6|3'], '2425-1/18': ['nhan', '22|43|6|4'],
+  '2324-2/4': ['nhan', '22|43|6|5'], '2324-2/5': ['nhan', '22|43|6|4'], '2324-1/2': ['nhan', '6|27|5|5'], '2324-1/24': ['nhan', '55|13|8|3'],
+  '2223-1/2': ['nhan', '40|19|6|5'], '2122-2/6': ['nhan', '20|9|6|3'],
+  '2526-1/3': ['chia', '43|12|6|3'], '2425-1/3': ['chia', '53|11|6|6'], '2324-2/2': ['chia', '53|11|6|6'], '2324-2/3': ['chia', '53|11|6|0'],
+  '2324-1/5': ['chia', '46|9|8|0'], '2223-1/3': ['chia', '7|3|3|3'], '2122-2/4': ['chia', '40|19|6|7'], '1920-1/4': ['chia', '27|7|6|2'],
+  '1819-1/1': ['chia', '8|3|4|2'], '1819-2/5': ['chia', '40|19|6|7'],
+  '2526-1/20': ['cong', '11010011|11101000|+'], '2223-1/1': ['cong', '10011|11101|+'], '2122-2/3': ['cong', '00111|01001|+'],
+  '1819-2/1': ['cong', '0101|1110|+'], '1819-2/3': ['cong', '01111|01000|+'],
+  '2526-1/10': ['mamay', 'slt $s3, $t6, $t7'], '2425-1/17': ['mamay', 'slti $t7, $s5, 321'], '2324-2/9': ['mamay', '0x2149AD3C'],
+  '2324-2/27': ['mamay', 'lw $t4, 4($t0)'], '2324-1/28': ['mamay', 'lw $t2, 4($t1)'], '2223-1/11': ['mamay', '0x2149AB9C'],
+  '2223-1/27': ['mamay', 'sw $t4, 16($s2)'], '2122-2/13': ['mamay', '0x2149AB9C'], '2122-2/27': ['mamay', 'srl $t3, $t2, 2'],
+  '1920-1/11': ['mamay', '0x2149FF9C'], '1920-1/27': ['mamay', 'beq $t2, $t3, 1'],
+  // lệnh | PC | thanh ghi rs | thanh ghi rt | dữ liệu đọc từ bộ nhớ (để trống = đề không cho)
+  '2526-1/13': ['soi', 'addi $t0, $t1, 8|0x00400000|0x10010000||'], '2526-1/15': ['soi', '0x014B8025||0x20252026|0x20242025|'],
+  '2526-1/27': ['soi', '0xAD090004||0x10010000|0x00000020|'], '2425-1/11': ['soi', '0x8E08003D||0x1001002E||'],
+  '2425-1/12': ['soi', 'beq $s0, $s1, 20|0x00400008|0x00000008|0x00000001|'], '2425-1/14': ['soi', 'lw $s1, 0($t0)|0x00400004|0x10010008||0x00000001'],
+  '2425-1/16': ['soi', '0x01285024||0x20252024|0x20242025|'], '2324-2/12': ['soi', '0x02744022||0x00000021|0x00000017|'],
+  '2324-2/15': ['soi', '0xAE880044||0x10010004||'], '2324-2/30': ['soi', 'lw $t4, 4($t0)|0x003000A8|0x40040020|0x0000FFFF|0x00000005'],
+  '2324-1/9': ['soi', '0x8D280010||0x10010000|0xFFFFFFF3|'], '2324-1/16': ['soi', '0x8E08002C||0x1001002E||'],
+  '2324-1/17': ['soi', '0x1109FFFF||0xFFFFFF90|0x00001234|'], '2324-1/27': ['soi', 'beq $t3, $t2, 1|0x001000A8|0x00000005|0x00000005|'],
+  '2324-1/30': ['soi', 'add $t3, $t4, $t5|0x001000B0|0x000011EF|0x0000001A|'], '2223-1/13': ['soi', '0x02328020||0x00002023|0xABCD0000|'],
+  '2223-1/14': ['soi', '0x8E2BFFF4||0xFFFFFF90|0x00001234|'], '2223-1/29': ['soi', 'sw $t4, 16($s2)|0x0040000C|0x10010060|0x000159E0|'],
+  '2223-1/30': ['soi', 'sw $t4, 16($s2)|0x0040000C|0x10010060|0x000159E0|'], '2122-2/15': ['soi', '0x02954824||0x20212022|0x0000ABCD|'],
+  '2122-2/16': ['soi', '0x8E2BFFF4||0xFFFFFF90|0x00001234|'], '1920-1/3': ['soi', '0x2149FF90||0x0000000C|0xFFFFFFF0|'],
+  '1920-1/12': ['soi', '0x2149FF9C||0x0000000B|0xFFFFFFFB|'], '1920-1/28': ['soi', 'beq $t2, $t3, 1|0x00400008|0x00000015|0x00000015|'],
+  '1920-1/29': ['soi', 'beq $t2, $t3, 1|0x00400008|0x00000015|0x00000015|'], '1920-1/30': ['soi', 'beq $t2, $t3, 1|0x00400008|0x00000015|0x00000015|'],
+  // I-Mem | Add | Mux | ALU | Regs | D-Mem | dòng cần tô
+  '2526-1/21': ['duong', '250|0|50|170|210|260|lw'], '2526-1/23': ['duong', '260|70|50|150|200|270|R'], '2425-1/23': ['duong', '250|0|40|120|150|250|lw'],
+  '2425-1/25': ['duong', '250|80|60|160|210|280|beq'], '2324-2/17': ['duong', '250|110|50|170|210|260|beq'], '2324-2/18': ['duong', '200|0|40|180|160|210|lw'],
+  '2324-1/18': ['duong', '350|100|40|140|220|300|sw'], '2324-1/20': ['duong', '300|0|80|280|230|400|lw'], '2223-1/16': ['duong', '360|190|60|180|250|310|R'],
+  '2223-1/17': ['duong', '500|0|100|180|220|1000|lw'], '2122-2/17': ['duong', '560|170|90|170|240|610|beq'], '2122-2/18': ['duong', '560|170|90|170|240|610|R'],
+  '1920-1/10': ['duong', '350|100|40|140|220|300|lwmux'], '1819-1/18': ['duong', '400|100|30|120|200|350|R'], '1819-1/19': ['duong', '400|100|30|120|200|350|lwmux'],
+  // đoạn lệnh | khong hoặc full | IF ID EX MEM WB
+  '2526-1/11': ['pipe', 'sw $t2, 40($t1); sub $t2, $s0, $t1; add $t1, $s1, $t2; lw $t1, 20($s2)|khong|240 230 220 210 275'],
+  '2526-1/26': ['pipe', 'sw $t2, 40($s1); sub $t2, $s0, $s1; add $t1, $s1, $t2; lw $t1, 20($s2)|full|250 240 230 240 210'],
+  '2425-1/10': ['pipe', 'lw $s1, 40($s2); add $s2, $s3, $s3; add $s1, $s1, $s2; sw $s1, 20($s2)|khong|230 210 260 240 315'],
+  '2425-1/28': ['pipe', 'lw $s1, 40($s2); add $s2, $s3, $s3; add $s1, $s1, $s2; sw $s1, 20($s2)|full|230 210 260 240 215'],
+  '2324-2/22': ['pipe', 'sub $s2, $t2, $t6; lw $s1, 32($s2); or $s0, $s1, $s4; sw $s2, 12($s4)|full|120 130 165 170 125'],
+  '2324-2/23': ['pipe', 'lw $t2, 32($s3); add $t5, $t2, $s1; sw $s1, 48($t5)|khong|60 120 50 100 70'],
+  '2324-1/21': ['pipe', 'sub $s2, $t1, $t7; sw $s1, 32($s2); or $s4, $s1, $s3; lw $s2, 12($s4)|full|130 110 160 140 115'],
+  '2324-1/26': ['pipe', 'sw $s2, 32($s2); sub $s1, $s2, $t7; or $s1, $s4, $s3; lw $s2, 32($s1)|khong|130 110 160 140 115'],
+  '2223-1/22': ['pipe', 'add $s2, $t1, $t7; lw $s1, 32($s2); sub $s4, $s5, $s3; add $s2, $s1, $s3|full|140 100 80 150 90'],
+  '2223-1/23': ['pipe', 'add $s2, $t1, $t7; lw $s1, 32($t2); sub $s4, $s5, $s3; add $s2, $s1, $s3|khong|140 100 80 130 90'],
+  '2122-2/23': ['pipe', 'and $s3, $t0, $t7; lw $s1, 32($s3); sub $s1, $s1, $s3; add $s2, $s1, $s3|full|140 100 80 110 90'],
+  '2122-2/24': ['pipe', 'and $s3, $t0, $t7; lw $s1, 32($s3); sub $s1, $s1, $s3; add $s2, $s1, $s3|khong|140 100 80 110 90'],
+  '1920-1/22': ['pipe', 'add $s1, $s3, $s3; add $s2, $s1, $s3|full|20 30 50 110 80'], '1920-1/23': ['pipe', 'add $s1, $s3, $s3; add $s2, $s1, $s3|khong|20 30 50 110 80'],
+  '1819-1/23': ['pipe', 'add $1, $5, $3; sw $1, 0($2); lw $1, 4($2); add $5, $5, $1; sw $1, 0($2)|khong|'],
+  '2526-1/24': hai(DOAN.a), '2324-1/19': hai(DOAN.a), '2425-1/26': hai(DOAN.b), '2223-1/18': hai(DOAN.c), '2122-2/19': hai(DOAN.d), '1920-1/16': hai(DOAN.e),
+  '1819-1/TL': hai(DOAN.g), '1819-2/TL1': hai(DOAN.h),
+  '1819-2/TL2': ['soi', 'lw $s0, 4($t0)|0x00400004|0x1000FFFC|0x00000001|0x10010000'],
+  // sơ đồ khối thêm vào datapath, vẽ trong assets/hinh.js
+  '2526-1/TL': ['fig', 'bne'], '2425-1/TL': ['fig', 'ext'], '2324-1/TL': ['fig', 'ext'], '2122-2/TL': ['fig', 'jump'], '1920-1/TL': ['fig', 'jump'],
+};
+for (const [khoa, h] of Object.entries(HINH_GIAI)) {
+  const [de, cau] = khoa.split('/'), p = EXAMS.find(e => e.id === 'lt-' + de).parts.find(x => x.id === cau);
+  p.hinh = h;
+}
+
+// Phân loại theo kiến thức: lời giải dẫn link về đúng mục trang Học, tools/thong-ke.mjs đếm để dựng bảng thống kê.
+// mã kiến thức: [chương, tên, mục trong trang Học]
+const MUC = {
+  n: [3, 'Chạy tay phần cứng nhân, kích thước thanh ghi', 'ch3-pcnhan'],
+  c: [3, 'Chạy tay phần cứng chia', 'ch3-pcchia'],
+  v: [3, 'Số vòng lặp của phép nhân, chia', 'ch3-pcchia'],
+  o: [3, 'Cộng, trừ số bù 2 và tràn số', 'ch3-tran'],
+  h: [3, 'Lệnh mult, div, mul và HI/LO', 'ch3-lenh'],
+  m: [2, 'Đổi lệnh ↔ mã máy, các trường của lệnh', 'ch2-mamay'],
+  r: [2, 'Tác dụng của lệnh, giá trị thanh ghi sau đoạn lệnh', 'ch2-bang'],
+  g: [4, 'Năm công đoạn, lệnh nào làm gì ở công đoạn nào', 'ch4-5cd'],
+  k: [4, 'Nhiệm vụ từng khối, khối nào không tham gia', 'ch4-tung'],
+  t: [4, 'Tín hiệu điều khiển và ALU control', 'ch4-tinhieu'],
+  x: [4, 'Giá trị ở một ngõ trên datapath', 'ch4-soi'],
+  P: [4, 'Critical path đi qua những khối nào', 'ch4-critical'],
+  T: [4, 'Tính thời gian trễ, chu kỳ clock đơn chu kỳ', 'ch4-critical'],
+  D: [5, 'Khái niệm pipeline, so với đơn chu kỳ và đa chu kỳ', 'ch5-ynghia'],
+  q: [5, 'Chu kỳ clock, thời gian của 1 hoặc n lệnh', 'ch5-congthuc'],
+  z: [5, 'Nhận dạng hazard, khái niệm forwarding', 'ch5-hazard'],
+  y: [5, 'Đếm số chu kỳ hoặc số nop của đoạn lệnh', 'ch5-dang'],
+  w: [5, 'Thời gian chạy đoạn lệnh có/không forwarding', 'ch5-dang'],
+};
+// mỗi chữ cái là một câu không phải tự luận, đúng thứ tự trong đề
+const PHAN_LOAI = {
+  'lt-2526-1': 'ngcrPrhhDmwtxzxntvDoTtTyqwxn',
+  'lt-2425-1': 'ngckPrhrzwxxrxzxmnkvDrTtTyqwtk',
+  'lt-2324-2': 'gccnnrkPxhoxtoxkTTqqqwwtvDmxrx',
+  'lt-2324-1': 'kngmcPhoxrDrtkvxxTyTwqtnzwxmtx',
+  'lt-2223-1': 'onchtrngvPxgxxtTTyqttwwzgDmrxt',
+  'lt-2122-2': 'DhochnhnrqPvxgxxTTykttwwzgmrxt',
+  'lt-1920-1': 'PvxchthggTxxktkyqtrztwwzgDmxxt',
+  'lt-1819-1': 'cvggkktgkgkkkDgPqTTtzgykg',
+  'lt-1819-2': 'oooncvgqqqPzkg',
+};
+const TU_LUAN = { // [chương, hỏi gì, mục trong trang Học]
+  'lt-2526-1/TL': [4, 'Thêm lệnh bne vào datapath', 'ch4-tuluan'],
+  'lt-2425-1/TL': [4, 'Thêm lệnh ori vào datapath', 'ch4-tuluan'],
+  'lt-2324-2/TL': [4, 'Khối nào là mạch tổ hợp, khối nào là mạch tuần tự', 'ch4-5cd'],
+  'lt-2324-1/TL': [4, 'Thêm lệnh andi vào datapath', 'ch4-tuluan'],
+  'lt-2223-1/TL': [4, 'Thêm lệnh slti vào datapath', 'ch4-tuluan'],
+  'lt-2122-2/TL': [4, 'Thêm lệnh j vào datapath', 'ch4-tuluan'],
+  'lt-1920-1/TL': [4, 'Thêm lệnh j vào datapath', 'ch4-tuluan'],
+  'lt-1819-1/TL': [5, 'Chèn nop, đếm chu kỳ có và không forwarding; mã máy của lw', 'ch5-dang'],
+  'lt-1819-2/TL1': [5, 'Chèn nop, đếm chu kỳ có và không forwarding', 'ch5-dang'],
+  'lt-1819-2/TL2': [4, 'Giá trị các ngõ của datapath khi chạy lw', 'ch4-soi'],
+};
+for (const e of EXAMS.filter(e => e.nhanh === 'lt')) {
+  let i = 0;
+  for (const p of e.parts) {
+    if (p.kind === 'tuluan') p.hoc = TU_LUAN[`${e.id}/${p.id}`];
+    else { p.muc = PHAN_LOAI[e.id][i++]; p.hoc = MUC[p.muc]; }
+  }
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { BOI_CANH, EXAMS, DE_TH, cauTH, MUC, PHAN_LOAI };
